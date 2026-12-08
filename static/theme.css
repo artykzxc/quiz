@@ -1,0 +1,302 @@
+:root {
+  /* Основная палитра */
+  --bg: #07080f;
+  --panel: rgba(20, 24, 40, .68);
+  --line: rgba(255, 255, 255, .09);
+
+  --text: #f1f3fa;
+  --muted: #8e94ab;
+
+  --accent: #6c8cff;
+  --accent2: #a06bff;
+
+  --good: #4cd68a;
+  --bad: #ff6b81;
+
+  --gold: #ffd34d;
+  --silver: #cfd6e4;
+  --bronze: #e39b6b;
+
+  --c1: #ff6b81;
+  --c2: #4f9dff;
+  --c3: #ffc94d;
+  --c4: #4cd68a;
+
+  /* Дополнительные визуальные настройки */
+  --radius-card: 28px;
+  --radius-button: 18px;
+  --blur-glass: 16px;
+
+  --shadow-card:
+    0 20px 60px rgba(0, 0, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .06);
+
+  --shadow-accent:
+    0 12px 40px rgba(108, 140, 255, .4);
+
+  --font-display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  color-scheme: dark;
+}
+
+/* ---------- БАЗА ---------- */
+
+[hidden] {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(108, 140, 255, .09), transparent 55%),
+    var(--bg);
+
+  font-family: var(--font-body);
+  font-weight: 500;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -.02em;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------- ФОНОВАЯ АВРОРА ---------- */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+  pointer-events: none;
+  contain: strict;
+}
+
+.aurora i {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+
+  filter: blur(90px);
+  opacity: .32;
+
+  animation: drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.aurora i:nth-child(1) {
+  background: #3a4cff;
+  left: -20vmax;
+  top: -25vmax;
+}
+
+.aurora i:nth-child(2) {
+  background: #8a3cff;
+  right: -25vmax;
+  bottom: -25vmax;
+  animation-duration: 28s;
+}
+
+.aurora i:nth-child(3) {
+  background: #19b58a;
+  left: 30vmax;
+  top: 40vh;
+  opacity: .14;
+  animation-duration: 34s;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(7vmax, 5vmax) scale(1.18) rotate(20deg);
+  }
+}
+
+/* ---------- ФОНОВАЯ СЕТКА ---------- */
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .5;
+
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+
+  background-size: 56px 56px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    #000 20%,
+    transparent 75%
+  );
+
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    #000 20%,
+    transparent 75%
+  );
+}
+
+/* ---------- СТЕКЛЯННЫЕ КАРТОЧКИ ---------- */
+
+.card {
+  background: var(--panel);
+
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+
+  box-shadow: var(--shadow-card);
+
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+
+  transition:
+    border-color .25s ease,
+    box-shadow .25s ease,
+    background .25s ease;
+}
+
+/* ---------- ОСНОВНЫЕ КНОПКИ ---------- */
+
+.btn-primary {
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 700;
+
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+
+  border-radius: var(--radius-button);
+
+  background: linear-gradient(
+    135deg,
+    var(--accent),
+    var(--accent2)
+  );
+
+  box-shadow: var(--shadow-accent);
+
+  transition:
+    transform .18s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .2s ease,
+    filter .2s ease,
+    opacity .2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 18px 50px rgba(108, 140, 255, .55),
+    0 0 24px rgba(160, 107, 255, .18);
+
+  filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(-1px) scale(.98);
+  filter: brightness(.96);
+}
+
+.btn-primary:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: grayscale(.3);
+}
+
+/* ---------- ВТОРИЧНЫЕ КНОПКИ ---------- */
+
+.btn-ghost {
+  font: inherit;
+  color: var(--muted);
+
+  background: rgba(255, 255, 255, .015);
+  cursor: pointer;
+
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  padding: 10px 16px;
+
+  transition:
+    color .2s ease,
+    border-color .2s ease,
+    background .2s ease,
+    transform .2s ease;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: rgba(160, 170, 210, .45);
+  background: rgba(255, 255, 255, .07);
+  transform: translateY(-1px);
+}
+
+.btn-ghost:active {
+  transform: scale(.98);
+}
+
+/* ---------- ДОСТУПНОСТЬ И ФОКУС ---------- */
+
+button:focus-visible {
+  outline: 3px solid rgba(108, 140, 255, .9);
+  outline-offset: 4px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- ВЫДЕЛЕНИЕ ТЕКСТА ---------- */
+
+::selection {
+  color: #fff;
+  background: rgba(108, 140, 255, .45);
+}
+
+/* ---------- УМЕНЬШЕНИЕ АНИМАЦИЙ ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ================= PERF ================= */
+.aurora i { filter: none; }
+.aurora i:nth-child(1) { background: radial-gradient(circle, #3a4cff 0, transparent 65%); opacity: .5; }
+.aurora i:nth-child(2) { background: radial-gradient(circle, #8a3cff 0, transparent 65%); opacity: .45; }
+.aurora i:nth-child(3) { background: radial-gradient(circle, #19b58a 0, transparent 65%); opacity: .22; }

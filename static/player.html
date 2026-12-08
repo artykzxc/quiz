@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Присоединяйся к интерактивной викторине и проверь свои знания.">
+
+  <title>Quiz — Игрок</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- шрифты грузятся фоном: без них страница работает на системных -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  >
+
+  <link rel="stylesheet" href="/static/player.css">
+</head>
+
+<body>
+  <!-- Декоративный фон -->
+  <div class="bg" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+  </div>
+
+  <!-- Эффекты -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Статус соединения -->
+  <div
+    id="net"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    Нет связи, переподключаюсь…
+  </div>
+
+  <!-- Пауза -->
+  <div id="pause" class="pause" role="alert" aria-live="assertive" hidden>
+    <div class="pause-box">
+      <div class="emoji" aria-hidden="true">⏸</div>
+      <h2>Пауза</h2>
+      <p class="muted">Ведущий остановил тест.<br>Скоро продолжим</p>
+    </div>
+  </div>
+
+  <main id="app">
+
+    <!-- Вход -->
+    <section
+      id="s-join"
+      class="screen center"
+      aria-labelledby="join-title"
+      hidden
+    >
+      <div class="emoji float" aria-hidden="true">🎯</div>
+
+      <h1 id="join-title">Тест</h1>
+
+      <p class="muted">
+        Введи имя, под которым тебя увидит ведущий
+      </p>
+
+      <input
+        id="name"
+        type="text"
+        maxlength="20"
+        placeholder="Твоё имя"
+        autocomplete="off"
+        autocapitalize="words"
+        spellcheck="false"
+        enterkeyhint="go"
+        aria-label="Твоё имя"
+      >
+
+      <button
+        id="btn-join"
+        class="btn"
+        type="button"
+      >
+        Войти
+      </button>
+
+      <p
+        id="join-err"
+        class="err"
+        role="alert"
+        aria-live="polite"
+      ></p>
+    </section>
+
+    <!-- Ожидание -->
+    <section
+      id="s-lobby"
+      class="screen center"
+      aria-live="polite"
+      hidden
+    >
+      <div class="emoji pulse" aria-hidden="true">⏳</div>
+
+      <h2>
+        Ты в игре,
+        <span id="me" class="hl"></span>!
+      </h2>
+
+      <p class="muted">
+        <span id="lobby-msg">
+          Ждём, пока ведущий запустит тест
+        </span>
+        <span class="wait-dots" aria-hidden="true">
+          <b>.</b><b>.</b><b>.</b>
+        </span>
+      </p>
+    </section>
+
+    <!-- Появление вопроса -->
+    <section
+      id="s-question"
+      class="screen"
+      aria-labelledby="q-text"
+      hidden
+    >
+      <div class="top">
+        <p class="muted caps" id="q-count"></p>
+        <div class="num" id="q-num" aria-label="Осталось секунд"></div>
+      </div>
+
+      <div
+        class="dots"
+        id="q-dots"
+        aria-label="Прогресс вопросов"
+      ></div>
+
+      <div class="timer" aria-hidden="true">
+        <div id="q-bar"></div>
+      </div>
+
+      <h2 class="qtext pop" id="q-text"></h2>
+
+      <p class="muted">
+        Готовься, сейчас появятся варианты
+      </p>
+    </section>
+
+    <!-- Ответ -->
+    <section
+      id="s-answer"
+      class="screen"
+      aria-labelledby="a-text"
+      hidden
+    >
+      <div class="top">
+        <p class="muted caps">Выбери ответ</p>
+        <div class="num" id="a-num" aria-label="Осталось секунд"></div>
+      </div>
+
+      <div
+        class="dots"
+        id="a-dots"
+        aria-label="Прогресс вопросов"
+      ></div>
+
+      <div class="timer" aria-hidden="true">
+        <div id="a-bar"></div>
+      </div>
+
+      <h2 class="qtext small" id="a-text"></h2>
+
+      <div
+        id="options"
+        role="group"
+        aria-label="Варианты ответа"
+      ></div>
+
+      <div class="bottom">
+        <button
+          id="btn-answer"
+          class="btn"
+          type="button"
+          disabled
+        >
+          Ответить
+        </button>
+
+        <p
+          id="a-msg"
+          class="muted center-text"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </div>
+    </section>
+
+    <!-- Результат вопроса -->
+    <section
+      id="s-result"
+      class="screen center"
+      aria-labelledby="r-verdict"
+      hidden
+    >
+      <div
+        class="emoji big-emoji"
+        id="r-icon"
+        aria-hidden="true"
+      ></div>
+
+      <h2 id="r-verdict" aria-live="polite"></h2>
+
+      <div
+        class="points"
+        id="r-points"
+        aria-live="polite"
+      ></div>
+
+      <div
+        class="streak"
+        id="streak"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <div class="card" id="r-card">
+        <p class="muted">Правильный ответ</p>
+        <p id="r-correct"></p>
+      </div>
+
+      <p class="muted" id="r-yours" hidden></p>
+
+      <p class="muted">
+        Следующий вопрос скоро
+        <span class="wait-dots" aria-hidden="true">
+          <b>.</b><b>.</b><b>.</b>
+        </span>
+      </p>
+    </section>
+
+    <!-- Завершение -->
+    <section
+      id="s-final"
+      class="screen center"
+      aria-labelledby="final-title"
+      hidden
+    >
+      <div class="emoji float" aria-hidden="true">🏁</div>
+
+      <h1 id="final-title">Тест окончен</h1>
+
+      <p class="muted">
+        Результаты покажет ведущий.
+        <br>
+        Спасибо за участие!
+      </p>
+    </section>
+
+  </main>
+
+  <script src="/static/player.js" defer></script>
+</body>
+</html>
